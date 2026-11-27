@@ -1,20 +1,15 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Milepost
 
-# Run and deploy your AI Studio app
+Photo-based gas mileage tracker. Snap the odometer and pump; it reads the numbers, logs the station, and charts MPG and price over time. Data stays on your phone (localStorage); export anytime as CSV.
 
-This contains everything you need to run your app locally.
+## Deploy
+1. Push this folder to GitHub, import it in Vercel (no build settings needed).
+2. In Vercel > Settings > Environment Variables add:
+   - `ANTHROPIC_API_KEY` (required, for photo reading)
+   - `ACCESS_CODE` (optional passcode so only you can use the endpoint)
+3. Open the URL in Safari on your iPhone > Share > Add to Home Screen.
 
-View your app in AI Studio: https://ai.studio/apps/drive/10jmZOOSdyEV-sUfOm7-O_rdzM9X4LEGm
+Without the API key, everything still works with manual entry.
 
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## MPG math
+Uses the full-tank method: MPG = miles since the last full fill / gallons added since then. Uncheck "Filled to full" for partial fills.

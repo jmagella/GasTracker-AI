@@ -1,78 +1,512 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>GasTracker AI</title>
-    <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f59e0b' stroke='%23d97706' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z'/%3E%3C/svg%3E" />
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f59e0b' stroke='%23d97706' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z'/%3E%3C/svg%3E" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="theme-color" content="#3b82f6" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            colors: {
-              brand: {
-                50: 'var(--brand-50)',
-                100: 'var(--brand-100)',
-                500: 'var(--brand-500)',
-                600: 'var(--brand-600)',
-                700: 'var(--brand-700)',
-                900: 'var(--brand-900)',
-              }
-            }
-          }
-        }
-      }
-    </script>
-    <style>
-      :root {
-        /* Default Blue Theme */
-        --brand-50: #eff6ff;
-        --brand-100: #dbeafe;
-        --brand-500: #3b82f6;
-        --brand-600: #2563eb;
-        --brand-700: #1d4ed8;
-        --brand-900: #1e3a8a;
-      }
-      html, body, #root {
-        height: 100%;
-        overflow: hidden; /* Prevent body scroll */
-        overscroll-behavior: none; /* No bounce */
-      }
-      /* Utility to hide scrollbar */
-      .no-scrollbar::-webkit-scrollbar {
-        display: none;
-      }
-      .no-scrollbar {
-        -ms-overflow-style: none;  /* IE and Edge */
-        scrollbar-width: none;  /* Firefox */
-      }
-    </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react": "https://aistudiocdn.com/react@^19.2.1",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
-    "react/": "https://aistudiocdn.com/react@^19.2.1/",
-    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.32.0",
-    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.556.0",
-    "recharts": "https://aistudiocdn.com/recharts@^3.5.1"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Milepost">
+<meta name="theme-color" content="#fafaf8">
+<link rel="manifest" href="manifest.json">
+<title>Milepost</title>
+<style>
+  :root{--bg:#fafaf8;--ink:#111;--mute:#8a8a85;--line:#e4e4df;--acc:#ff5a1f;--card:#fff}
+  @media(prefers-color-scheme:dark){:root{--bg:#0e0e0d;--ink:#f2f2ee;--mute:#85857f;--line:#262624;--card:#161615}}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,system-ui,sans-serif;
+    padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom))}
+  main{max-width:560px;margin:0 auto;padding:0 20px}
+  header{display:flex;justify-content:space-between;align-items:baseline;padding:28px 0 8px}
+  h1{font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin:0;font-weight:600}
+  .mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  .hero2{position:relative;margin:0 -20px 34px;padding:0 20px 24px;background:#0b0a09;color:#fff;border-radius:0 0 36px 36px;overflow:hidden}
+  .hero2 header{position:relative;z-index:2}
+  .hero2 h1{color:#fff}.hero2 .link{color:#9a968f}
+  .glow{position:absolute;left:50%;top:150px;width:440px;height:440px;margin-left:-220px;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(255,90,31,.42),rgba(255,45,85,.12) 60%,transparent);filter:blur(10px);animation:breathe 5s ease-in-out infinite}
+  @keyframes breathe{50%{transform:scale(1.15);opacity:.7}}
+  .gauge{position:relative;z-index:1;max-width:340px;margin:6px auto 0}
+  .gnum{position:absolute;left:0;right:0;top:66%;transform:translateY(-50%);text-align:center}
+  .gnum b{display:block;font-size:80px;font-weight:200;letter-spacing:-.04em;line-height:.9}
+  .gnum span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#a29d95}
+  .gnum em{display:block;font-style:normal;margin-top:6px;font-size:11px;letter-spacing:.08em;color:#8d8880}
+  .gnum em u{text-decoration:none;color:#fff}
+  .odo-wrap{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+  .odo-wrap .lab{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8d8880}
+  .odo{display:flex;gap:3px;align-items:center;font-size:26px;font-variant-numeric:tabular-nums}
+  .dg{display:block;width:.78em;height:1.25em;overflow:hidden;border-radius:6px;background:linear-gradient(#050505,#2a2723 50%,#050505);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .dg i{display:block;font-style:normal;line-height:1.25em;text-align:center;font-weight:300;transition:transform 2s cubic-bezier(.2,.8,.2,1)}
+  .odo em{font-style:normal;color:#6c675f;width:.3em;text-align:center}
+  .hstats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}
+  .hstats div+div{padding-left:12px;border-left:1px solid rgba(255,255,255,.08)}
+  .hstats b{display:block;font-size:20px;font-weight:300;letter-spacing:-.02em}
+  .hstats span{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#8d8880}
+  h2{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.14em;font-weight:500;margin:0 0 6px}
+  .chart{margin-bottom:38px;opacity:0;transform:translateY(34px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+  .chart.in{opacity:1;transform:none}
+  .chart:not(.in) .draw,.chart:not(.in) .grow{animation-play-state:paused}
+  .rv{opacity:0;transform:translateX(-16px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1)}
+  .rv.in{opacity:1;transform:none}
+  .hot{filter:drop-shadow(0 4px 10px rgba(255,90,31,.5))}
+  .chart svg{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dash 1.4s .2s cubic-bezier(.3,.6,.2,1) forwards}
+  @keyframes dash{to{stroke-dashoffset:0}}
+  .grow{transform-origin:bottom;transform-box:fill-box;animation:grow .8s cubic-bezier(.2,.7,.2,1) backwards}
+  @keyframes grow{from{transform:scaleY(0)}}
+  svg{width:100%;height:auto;display:block;overflow:visible}
+  .legend{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase;margin-top:6px}
+  .legend i{flex:1;height:3px;border-radius:2px;background:linear-gradient(90deg,#2bb673,#ff5a1f)}
+  .row{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
+  .row .m{flex:1;min-width:0}
+  .row small{color:var(--mute);display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .r{text-align:right}
+  .tank{width:8px;height:40px;border-radius:4px;background:var(--line);position:relative;flex:none;overflow:hidden}
+  .tank i{position:absolute;left:0;right:0;bottom:0;border-radius:4px}
+  .bar{height:3px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%}
+  .empty{color:var(--mute);padding:40px 0;text-align:center}
+  .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));
+    background:linear-gradient(135deg,#ff8a1f,#ff2d55);color:#fff;border:0;border-radius:999px;padding:16px 30px;font-size:15px;font-weight:600;letter-spacing:.02em;box-shadow:0 10px 34px rgba(255,70,40,.55);transition:transform .15s}
+  .fab:active{transform:translateX(-50%) scale(.94)}
+  .sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top) 0 40px;display:none;z-index:5}
+  .sheet.open{display:block}
+  .photos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 8px}
+  .ph{aspect-ratio:1;border:1px dashed var(--mute);border-radius:12px;display:flex;align-items:center;justify-content:center;
+    color:var(--mute);font-size:13px;text-align:center;background-size:cover;background-position:center;cursor:pointer;position:relative}
+  .ph.has{border-style:solid;border-color:var(--line);color:transparent}
+  .ph input{display:none}
+  label{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.1em;margin:18px 0 4px}
+  input[type=number],input[type=text],input[type=date]{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);
+    color:var(--ink);font-size:20px;padding:6px 0;border-radius:0;outline:none;font-weight:300}
+  input:focus{border-color:var(--ink)}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  input[type=date]{font-family:inherit;min-height:38px;-webkit-appearance:none;appearance:none}
+  .btn{width:100%;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:14px;font-size:15px;margin-top:14px}
+  .btn.pri{background:var(--ink);color:var(--bg)}
+  .btn.del{border-color:transparent;color:#c0392b}
+  .note{font-size:13px;color:var(--mute);min-height:20px;margin-top:8px}
+  .chk{text-transform:none;letter-spacing:0;color:var(--ink);display:flex;align-items:center;gap:10px;margin-top:20px;font-size:14px}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:24px 0 4px}
+  .link{background:none;border:0;color:var(--mute);font-size:13px;padding:6px 0}
+</style>
 </head>
-  <body class="bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-200">
-    <div id="root"></div>
-    <script type="module" src="./index.tsx"></script>
-  <script type="module" src="/index.tsx"></script>
+<body>
+<main>
+  <section class="hero2">
+    <div class="glow"></div>
+    <header><h1>Milepost</h1><button class="link" id="menuBtn">Export CSV</button></header>
+    <div class="gauge" id="gauge"></div>
+    <div class="odo-wrap"><span class="lab">Odometer</span><div class="odo" id="odo6"></div><span class="lab">mi</span></div>
+    <div class="hstats mono">
+      <div><b id="sPrice">–</b><span>$ / gal</span></div>
+      <div><b id="sCpm">–</b><span>$ / mile</span></div>
+      <div><b id="sMiles">–</b><span>Miles</span></div>
+      <div><b id="sSpent">–</b><span>Spent</span></div>
+    </div>
+  </section>
+  <div class="chart"><h2>Mileage · MPG</h2><div id="cMpg"></div></div>
+  <div class="chart"><h2>Gas price · $/gal</h2><div id="cPrice"></div></div>
+  <div class="chart"><h2>Where you fill up</h2><div id="cMap"></div></div>
+  <div id="stations"></div>
+  <h2 style="margin-top:36px">Fill-ups</h2>
+  <div id="list"></div>
+</main>
+<button class="fab" id="add">+ Fill-up</button>
+
+<div class="sheet" id="sheet"><main>
+  <div class="top"><button class="link" id="close">Cancel</button><h1 id="sheetTitle">New fill-up</h1><span style="width:48px"></span></div>
+  <div class="photos">
+    <label class="ph" id="phOdo">Odometer<input type="file" accept="image/*" capture="environment" id="fOdo"></label>
+    <label class="ph" id="phPump">Pump<input type="file" accept="image/*" capture="environment" id="fPump"></label>
+  </div>
+  <button class="btn" id="read">Read photos</button>
+  <div class="note" id="readNote"></div>
+
+  <div class="two">
+    <div><label>Odometer (mi)</label><input type="number" inputmode="numeric" id="odo"></div>
+    <div><label>Date</label><input type="date" id="date"></div>
+  </div>
+  <div class="two">
+    <div><label>Gallons</label><input type="number" inputmode="decimal" step="0.001" id="gal"></div>
+    <div><label>$ / gallon</label><input type="number" inputmode="decimal" step="0.001" id="ppg"></div>
+  </div>
+  <div class="two">
+    <div><label>Total ($)</label><input type="number" inputmode="decimal" step="0.01" id="total"></div>
+    <div><label>Grade</label><input type="text" id="grade" placeholder="Regular 87"></div>
+  </div>
+  <label>Station</label><input type="text" id="station" placeholder="Brand / name">
+  <label>Address</label><input type="text" id="addr">
+  <div class="note" id="locNote"></div>
+  <label class="chk"><input type="checkbox" id="full" checked> Filled to full</label>
+  <button class="btn pri" id="save">Save</button>
+  <button class="btn del" id="del" style="display:none">Delete</button>
+</main></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'milepost.v1', CODE_KEY = 'milepost.code';
+let fills = JSON.parse(localStorage.getItem(KEY) || '[]');
+let draft = null; // {id?, odoImg, pumpImg, lat, lon}
+
+const save = () => localStorage.setItem(KEY, JSON.stringify(fills));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const f1 = n => n == null ? '–' : n.toFixed(1);
+const f2 = n => n == null ? '–' : n.toFixed(2);
+const fDate = s => new Date(s + 'T12:00').toLocaleDateString('en-US', {month:'short', day:'numeric'});
+
+// ---------- math ----------
+function compute() {
+  const s = [...fills].sort((a, b) => a.odo - b.odo);
+  let base = null, acc = 0;
+  s.forEach(f => {
+    f.mpg = null;
+    if (base == null) { if (f.full) { base = f.odo; acc = 0; } return; }
+    acc += f.gal;
+    if (f.full) { f.mpg = acc > 0 ? (f.odo - base) / acc : null; base = f.odo; acc = 0; }
+  });
+  return s;
+}
+
+// ---------- charts ----------
+const ramp = t => { const a = [43,182,115], b = [255,90,31]; return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`; };
+let gid = 0;
+const pulse = (x, y, c) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"><animate attributeName="r" values="4;18" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="2s" repeatCount="indefinite"/></circle>`;
+function smooth(p) {
+  let d = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+    d += `C${b[0] + (c[0] - a[0]) / 6},${b[1] + (c[1] - a[1]) / 6} ${c[0] - (e[0] - b[0]) / 6},${c[1] - (e[1] - b[1]) / 6} ${c[0]},${c[1]}`;
+  }
+  return d;
+}
+function chart(el, pts, o) {
+  if (pts.length < 2) { el.innerHTML = '<div class="empty" style="padding:24px 0">Needs two entries</div>'; return; }
+  const W = 520, H = 190, T = 34, B = 20, id = 'g' + (++gid);
+  const ys = pts.map(p => p.y), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo || 1) * .25;
+  const y0 = o.bars ? 0 : lo - pad, y1 = hi + pad * (o.bars ? .6 : 1);
+  const X = i => 6 + i * (W - 12) / (pts.length - 1);
+  const Y = v => H - B - (v - y0) / (y1 - y0) * (H - B - T);
+  const avg = ys.reduce((a, b) => a + b, 0) / ys.length;
+  let g = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.bars ? 'var(--ink)' : 'var(--acc)'}" stop-opacity="${o.bars ? .95 : .35}"/><stop offset="1" stop-color="${o.bars ? 'var(--ink)' : 'var(--acc)'}" stop-opacity="${o.bars ? .25 : 0}"/></linearGradient><linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb020"/><stop offset="1" stop-color="#ff5a1f" stop-opacity=".35"/></linearGradient></defs>`;
+  for (let k = 0; k <= 3; k++) { const y = T + k * (H - B - T) / 3; g += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="1 5" stroke-linecap="round"/>`; }
+  g += `<line x1="0" x2="${W}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="var(--mute)" stroke-dasharray="4 4" opacity=".7"/><text x="${W}" y="${Y(avg) - 5}" font-size="10" text-anchor="end" fill="var(--mute)">avg ${o.fmt(avg)}</text>`;
+  const xy = pts.map((p, i) => [X(i), Y(p.y)]);
+  if (o.bars) {
+    const bw = Math.min(26, (W - 12) / pts.length * .56);
+    pts.forEach((p, i) => g += `<rect class="grow mb${p.y >= avg ? ' hot' : ''}" data-i="${i}" style="animation-delay:${i * 60}ms" x="${X(i) - bw / 2}" y="${Y(p.y)}" width="${bw}" height="${H - B - Y(p.y)}" rx="${bw / 2.4}" fill="url(#${id}${p.y >= avg ? 'h' : ''})"/>`);
+  } else {
+    const line = smooth(xy);
+    g += `<path d="${line}L${X(pts.length - 1)},${H - B}L${X(0)},${H - B}Z" fill="url(#${id})"/>`;
+    g += `<path class="draw" pathLength="1" d="${line}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(255,90,31,.75))"/>`;
+    g += pulse(xy[xy.length - 1][0], xy[xy.length - 1][1], 'var(--acc)');
+    const iLo = ys.indexOf(lo), iHi = ys.indexOf(hi);
+    [[iLo, 'low', 14], [iHi, 'high', -8]].forEach(([i, t, dy]) => g += `<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="3.5" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/><text x="${Math.min(Math.max(xy[i][0], 24), W - 24)}" y="${xy[i][1] + dy}" font-size="10" text-anchor="middle" fill="var(--mute)">${o.fmt(pts[i].y)}</text>`);
+  }
+  g += `<text x="0" y="${H}" font-size="10" fill="var(--mute)">${fDate(pts[0].d)}</text><text x="${W}" y="${H}" font-size="10" text-anchor="end" fill="var(--mute)">${fDate(pts[pts.length - 1].d)}</text>`;
+  g += `<line id="${id}c" y1="${T - 6}" y2="${H - B}" stroke="var(--ink)" opacity="0"/><circle id="${id}d" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2" opacity="0"/><text id="${id}t" x="0" y="14" font-size="15" font-weight="300" fill="var(--ink)" class="mono"></text>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H + 2}">${g}</svg>`;
+  const svg = el.firstChild, $c = svg.querySelector('#' + id + 'c'), $d = svg.querySelector('#' + id + 'd'), $t = svg.querySelector('#' + id + 't');
+  const bars = [...svg.querySelectorAll('rect.mb')];
+  const show = (i, active) => {
+    $t.textContent = `${o.fmt(pts[i].y, 1)}  ·  ${fDate(pts[i].d)}`;
+    $c.setAttribute('opacity', active ? .25 : 0); $d.setAttribute('opacity', active && !o.bars ? 1 : 0);
+    $c.setAttribute('x1', X(i)); $c.setAttribute('x2', X(i)); $d.setAttribute('cx', X(i)); $d.setAttribute('cy', Y(pts[i].y));
+    bars.forEach((b, k) => b.style.opacity = active && k !== i ? .3 : 1);
+  };
+  show(pts.length - 1, false);
+  const move = e => { const r = svg.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * W;
+    show(Math.max(0, Math.min(pts.length - 1, Math.round((x - 6) / (W - 12) * (pts.length - 1)))), true); };
+  svg.addEventListener('pointerdown', move); svg.addEventListener('pointermove', move);
+  svg.addEventListener('pointerleave', () => show(pts.length - 1, false)); svg.addEventListener('pointerup', () => show(pts.length - 1, false));
+}
+
+function mapChart(el, s) {
+  const p = s.filter(f => f.lat != null && f.lon != null);
+  if (p.length < 2) { el.innerHTML = '<div class="empty" style="padding:24px 0">Locations appear as you fill up</div>'; return; }
+  const W = 520, M = 34, k = Math.cos(p[0].lat * Math.PI / 180);
+  const xs = p.map(f => f.lon * k), ys = p.map(f => f.lat);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const H = Math.round(Math.max(170, Math.min(300, (W - 2 * M) * (y1 - y0) / ((x1 - x0) || 1e-3) + 2 * M)));
+  const sc = Math.min((W - 2 * M) / (x1 - x0 || 1e-3), (H - 2 * M) / (y1 - y0 || 1e-3)), ox = (W - (x1 - x0) * sc) / 2, oy = (H - (y1 - y0) * sc) / 2;
+  const P = f => [ox + (f.lon * k - x0) * sc, H - oy - (f.lat - y0) * sc];
+  const pr = p.map(f => f.ppg).filter(Boolean), plo = Math.min(...pr), phi = Math.max(...pr), gmax = Math.max(...p.map(f => f.gal));
+  let g = '';
+  for (let x = 0; x <= W; x += 26) for (let y = 0; y <= H; y += 26) g += `<circle cx="${x}" cy="${y}" r="1" fill="var(--line)"/>`;
+  const pos = p.map(P);
+  const mx = pos.reduce((a, q) => a + q[0], 0) / pos.length, my = pos.reduce((a, q) => a + q[1], 0) / pos.length;
+  [40, 90, 150].forEach(r => g += `<circle cx="${mx}" cy="${my}" r="${r}" fill="none" stroke="var(--line)"/>`);
+  g += `<path d="M${pos.map(q => q.join(',')).join('L')}" fill="none" stroke="var(--mute)" stroke-width="1" stroke-dasharray="2 4" opacity=".6"/>`;
+  p.forEach((f, i) => { const t = phi > plo ? ((f.ppg || plo) - plo) / (phi - plo) : .5, r = 5 + 9 * f.gal / gmax;
+    g += `<circle class="grow" style="animation-delay:${i * 70}ms;filter:drop-shadow(0 0 7px ${ramp(t)})" data-i="${i}" cx="${pos[i][0]}" cy="${pos[i][1]}" r="${r}" fill="${ramp(t)}" fill-opacity=".35" stroke="${ramp(t)}" stroke-width="1.5"/><circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="2" fill="${ramp(t)}"/>`; });
+  g += pulse(pos[pos.length - 1][0], pos[pos.length - 1][1], '#ff5a1f');
+  g += `<text id="mt" x="0" y="14" font-size="15" font-weight="300" fill="var(--ink)" class="mono"></text>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg><div class="legend"><span>$${plo.toFixed(2)}</span><i></i><span>$${phi.toFixed(2)}</span><span style="margin-left:8px">· size = gallons</span></div>`;
+  const svg = el.firstChild, mt = svg.querySelector('#mt'), dots = [...svg.querySelectorAll('circle.grow')];
+  const label = i => { const f = p[i]; mt.textContent = `${f.station || 'Fill-up'}  ·  $${(f.ppg || 0).toFixed(2)}  ·  ${fDate(f.date)}`; dots.forEach((d, k) => d.style.opacity = k === i ? 1 : .4); };
+  const clear = () => { mt.textContent = `${new Set(p.map(f => f.station)).size} stations · ${p.length} fill-ups`; dots.forEach(d => d.style.opacity = 1); };
+  clear();
+  const move = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+    let b = 0, bd = 1e9; pos.forEach((q, i) => { const d = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (d < bd) { bd = d; b = i; } }); label(b); };
+  svg.addEventListener('pointerdown', move); svg.addEventListener('pointermove', move); svg.addEventListener('pointerleave', clear); svg.addEventListener('pointerup', clear);
+}
+
+// ---------- render ----------
+let firstRender = true;
+function countUp(el, to, dec, pre = '') {
+  if (to == null) { el.textContent = '–'; return; }
+  const t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3); el.textContent = pre + (to * e).toFixed(dec); if (k < 1) requestAnimationFrame(step); };
+  firstRender ? requestAnimationFrame(step) : el.textContent = pre + to.toFixed(dec);
+}
+function render() {
+  const s = compute();
+  const mp = s.filter(f => f.mpg);
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const aMpg = avg(mp.map(f => f.mpg)), best = mp.length ? Math.max(...mp.map(f => f.mpg)) : null;
+  const miles = s.length > 1 ? s[s.length - 1].odo - s[0].odo : 0;
+  const cost = s.slice(1).reduce((t, f) => t + (f.total || 0), 0);
+  drawGauge(aMpg, best, mp.length ? mp[mp.length - 1].mpg : null);
+  countUp($('sMpg'), aMpg, 1);
+  countUp($('sPrice'), avg(s.map(f => f.ppg).filter(Boolean)), 2, '$');
+  countUp($('sCpm'), miles > 0 ? cost / miles : null, 2, '$');
+  $('sMiles').textContent = miles.toLocaleString(); $('sSpent').textContent = '$' + Math.round(s.reduce((t, f) => t + (f.total || 0), 0)).toLocaleString();
+  rollOdo(s.length ? s[s.length - 1].odo : 0);
+  chart($('cMpg'), mp.map(f => ({d: f.date, y: f.mpg})), {bars: true, fmt: (v, d = 0) => v.toFixed(d) + (d ? ' mpg' : '')});
+  chart($('cPrice'), s.filter(f => f.ppg).map(f => ({d: f.date, y: f.ppg})), {fmt: v => '$' + v.toFixed(2)});
+  mapChart($('cMap'), s);
+
+  // stations
+  const by = {};
+  s.forEach(f => { const k = (f.station || 'Unknown').trim(); (by[k] ||= []).push(f); });
+  const rows = Object.entries(by).map(([k, a]) => ({k, n: a.length, p: avg(a.map(x => x.ppg).filter(Boolean))}))
+    .sort((a, b) => (a.p ?? 99) - (b.p ?? 99));
+  const pmin = rows[0]?.p, pmax = rows[rows.length - 1]?.p;
+  $('stations').innerHTML = rows.length > 1 ? '<h2>Stations · cheapest first</h2>' + rows.map(r =>
+    `<div class="row" style="cursor:default"><div class="m">${esc(r.k)}<small>${r.n} fill-up${r.n > 1 ? 's' : ''}</small>
+      <div class="bar"><i style="width:${30 + 70 * ((r.p - pmin) / ((pmax - pmin) || 1))}%;background:${ramp((r.p - pmin) / ((pmax - pmin) || 1))}"></i></div></div><div class="r mono">$${f2(r.p)}</div></div>`).join('') : '';
+
+  const gm = Math.max(...s.map(f => f.gal), 1), pr = s.map(f => f.ppg).filter(Boolean), plo = Math.min(...pr), phi = Math.max(...pr);
+  const list = [...s].reverse();
+  $('list').innerHTML = list.length ? list.map(f => { const t = phi > plo && f.ppg ? (f.ppg - plo) / (phi - plo) : .5; return `
+    <div class="row" data-id="${f.id}">
+      <div class="tank"><i style="height:${Math.round(100 * f.gal / gm)}%;background:${ramp(t)}"></i></div>
+      <div class="m">${esc(f.station || 'Fill-up')}<small>${fDate(f.date)} · ${esc(f.addr || '')}</small></div>
+      <div class="r mono">${f.mpg ? f1(f.mpg) + ' mpg' : '–'}<small>${f2(f.gal)} gal · $${f2(f.ppg)}</small></div>
+    </div>`; }).join('') : '<div class="empty">No fill-ups yet.<br>Tap “+ Fill-up” at the pump.</div>';
+  reveal();
+  firstRender = false;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- hero gauge + odometer ----------
+function drawGauge(avg, best, last) {
+  const max = Math.max(40, Math.ceil((best || 0) / 10) * 10), R = 118;
+  const ang = v => -120 + 240 * Math.min(v, max) / max;
+  const pt = (a, r) => { const t = a * Math.PI / 180; return [150 + r * Math.sin(t), 150 - r * Math.cos(t)]; };
+  const [a0, a1] = [pt(-120, R), pt(120, R)];
+  const d = `M${a0[0]},${a0[1]} A${R},${R} 0 1 1 ${a1[0]},${a1[1]}`;
+  let g = `<defs><linearGradient id="gg" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="260" y2="0"><stop offset="0" stop-color="#ffc83d"/><stop offset=".55" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ff2d55"/></linearGradient></defs>`;
+  for (let v = 0; v <= max; v += 2) { const m = v % 10 === 0, a = ang(v), p = pt(a, R - 14), q = pt(a, R - (m ? 27 : 21));
+    g += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#fff" stroke-width="${m ? 1.6 : 1}" opacity="${m ? .6 : .22}" stroke-linecap="round"/>`;
+    if (m) { const t = pt(a, R + 17); g += `<text x="${t[0]}" y="${t[1] + 3.5}" font-size="10" text-anchor="middle" fill="#8d8880">${v}</text>`; } }
+  g += `<path d="${d}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9" stroke-linecap="round"/>`;
+  g += `<path id="garc" d="${d}" pathLength="1" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0.001 1" style="transition:stroke-dasharray 1.8s cubic-bezier(.3,.7,.2,1);filter:drop-shadow(0 0 10px rgba(255,90,31,.8))"/>`;
+  if (last) g += `<g class="mk" data-a="${ang(last)}" style="transform-origin:150px 150px;transform:rotate(-120deg);transition:transform 2s cubic-bezier(.2,1.3,.3,1)"><circle cx="150" cy="${150 - R}" r="4.5" fill="#0b0a09" stroke="#ffc83d" stroke-width="2"/></g>`;
+  if (avg) g += `<g class="mk" data-a="${ang(avg)}" style="transform-origin:150px 150px;transform:rotate(-120deg);transition:transform 1.8s cubic-bezier(.2,1.5,.3,1)"><circle cx="150" cy="${150 - R}" r="12" fill="#ff5a1f" opacity=".35"/><circle cx="150" cy="${150 - R}" r="6.5" fill="#fff" style="filter:drop-shadow(0 0 6px #fff)"/></g>`;
+  $('gauge').innerHTML = `<svg viewBox="0 0 300 215">${g}</svg><div class="gnum"><b id="sMpg">–</b><span>Avg MPG</span><em>BEST <u>${f1(best)}</u> &nbsp;·&nbsp; LAST <u>${f1(last)}</u></em></div>`;
+  setTimeout(() => {
+    $('garc').setAttribute('stroke-dasharray', `${avg ? avg / max : 0.001} 1`);
+    document.querySelectorAll('.mk').forEach(m => m.style.transform = `rotate(${m.dataset.a}deg)`);
+  }, 80);
+}
+function rollOdo(n) {
+  const el = $('odo6'), str = String(Math.round(n)).padStart(6, '0').slice(-6);
+  if (!el.children.length) el.innerHTML = [...str].map((_, i) => (i === 3 ? '<em>,</em>' : '') +
+    `<span class="dg"><i style="transform:translateY(0)">${[0,1,2,3,4,5,6,7,8,9].join('<br>')}</i></span>`).join('');
+  setTimeout(() => [...el.querySelectorAll('.dg i')].forEach((i, k) => { i.style.transitionDelay = k * 110 + 'ms'; i.style.transform = `translateY(-${+str[k] * 10}%)`; }), 120);
+}
+
+// ---------- scroll reveal ----------
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
+const reveal = () => document.querySelectorAll('.row').forEach((r, i) => { if (!r.classList.contains('rv')) { r.classList.add('rv'); io.observe(r); } });
+
+// ---------- sheet ----------
+const fields = ['odo', 'date', 'gal', 'ppg', 'total', 'grade', 'station', 'addr'];
+function openSheet(f) {
+  draft = {id: f?.id, odoImg: f?.odoImg || null, pumpImg: f?.pumpImg || null, lat: f?.lat, lon: f?.lon};
+  fields.forEach(k => $(k).value = f?.[k] ?? '');
+  if (!f) $('date').value = new Date().toLocaleDateString('en-CA');
+  $('full').checked = f ? f.full : true;
+  $('sheetTitle').textContent = f ? 'Edit fill-up' : 'New fill-up';
+  $('del').style.display = f ? 'block' : 'none';
+  $('readNote').textContent = ''; $('locNote').textContent = '';
+  setPh('phOdo', draft.odoImg, 'Odometer'); setPh('phPump', draft.pumpImg, 'Pump');
+  $('sheet').classList.add('open');
+  if (!f) locate();
+}
+function setPh(id, img, label) {
+  const el = $(id);
+  el.style.backgroundImage = img ? `url(${img})` : '';
+  el.classList.toggle('has', !!img);
+  el.firstChild.textContent = img ? '' : label;
+}
+const closeSheet = () => $('sheet').classList.remove('open');
+
+// downscale photos so uploads stay small
+function shrink(file, max) {
+  return new Promise(res => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', .8));
+    };
+    img.src = url;
+  });
+}
+async function pick(inputId, key, phId, label) {
+  const file = $(inputId).files[0]; if (!file) return;
+  const full = await shrink(file, 1280);
+  draft[key + 'Full'] = full;
+  draft[key + 'Img'] = await shrink(file, 240); // small thumb for storage
+  setPh(phId, draft[key + 'Img'], label);
+}
+$('fOdo').onchange = () => pick('fOdo', 'odo', 'phOdo', 'Odometer');
+$('fPump').onchange = () => pick('fPump', 'pump', 'phPump', 'Pump');
+
+// ---------- photo reading ----------
+// 1) AI via /api/read if available  2) otherwise free on-device OCR (Tesseract.js)
+function parsePump(text) {
+  const nums = (text.match(/\d+[.,]\d+/g) || []).map(x => parseFloat(x.replace(',', '.')));
+  const U = [...new Set(nums)];
+  let best = null;
+  for (const g of U) if (g > .5 && g < 60) for (const p of U) if (p > 1.5 && p < 10 && p !== g) for (const t of U) if (t > 3 && t < 500 && t !== g && t !== p) {
+    const err = Math.abs(g * p - t);
+    if (err <= Math.max(.03, t * .004) && (!best || err < best.err)) best = {err, gallons: g, price_per_gallon: p, total_cost: t};
+  }
+  return best ? {gallons: best.gallons, price_per_gallon: best.price_per_gallon, total_cost: best.total_cost} : {};
+}
+function parseOdo(text, prev) {
+  const t = text.replace(/(\d),(\d{3,4})(?!\d)/g, '$1$2').replace(/\d+[.,]\d+/g, ' ');
+  let c = (t.match(/\d{4,7}/g) || []).map(Number);
+  if (!c.length) return null;
+  if (prev) { // a unit like "mi" can be misread as a trailing digit, so also try without it
+    const alt = c.filter(n => n > 99999).map(n => Math.floor(n / 10));
+    const ahead = [...c, ...alt].filter(n => n >= prev && n - prev < 3000).sort((x, y) => x - y);
+    if (ahead.length) return ahead[0];
+  }
+  return c.sort((x, y) => String(y).length - String(x).length)[0];
+}
+const loadScript = src => new Promise((res, rej) => { const t = document.createElement('script'); t.src = src; t.onload = res; t.onerror = rej; document.head.appendChild(t); });
+function prep(dataUrl, invert) {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(2, 1800 / img.width), c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+      const d = x.getImageData(0, 0, c.width, c.height), p = d.data; let lo = 255, hi = 0;
+      for (let i = 0; i < p.length; i += 4) { const g = .3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2]; p[i] = g; if (g < lo) lo = g; if (g > hi) hi = g; }
+      for (let i = 0; i < p.length; i += 4) { let g = (p[i] - lo) / ((hi - lo) || 1) * 255; if (invert) g = 255 - g; p[i] = p[i + 1] = p[i + 2] = g; }
+      x.putImageData(d, 0, 0); res(c.toDataURL('image/png'));
+    };
+    img.src = dataUrl;
+  });
+}
+async function ocrText(dataUrl, psm) {
+  if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  const w = await Tesseract.createWorker('eng');
+  await w.setParameters({tessedit_char_whitelist: '0123456789.,', tessedit_pageseg_mode: psm});
+  let out = '';
+  for (const inv of [false, true]) out += '\n' + (await w.recognize(await prep(dataUrl, inv))).data.text;
+  await w.terminate();
+  return out;
+}
+async function localRead() {
+  const d = {};
+  if (draft.pumpFull) Object.assign(d, parsePump(await ocrText(draft.pumpFull, '11')));
+  if (draft.odoFull) { const prev = Math.max(0, ...fills.map(f => f.odo)); const o = parseOdo(await ocrText(draft.odoFull, '11'), prev); if (o) d.odometer_miles = o; }
+  return d;
+}
+$('read').onclick = async () => {
+  if (!draft.odoFull && !draft.pumpFull) { $('readNote').textContent = 'Add a photo first, or type the numbers in.'; return; }
+  let d = null, how = 'AI';
+  $('readNote').textContent = 'Reading…';
+  try {
+    const call = code => fetch('/api/read', {method: 'POST', headers: {'content-type': 'application/json', 'x-access-code': code},
+      body: JSON.stringify({odometer: draft.odoFull, pump: draft.pumpFull})});
+    let code = localStorage.getItem(CODE_KEY) || '', r = await call(code);
+    if (r.status === 401) { code = prompt('Access code') || ''; localStorage.setItem(CODE_KEY, code); r = await call(code); }
+    if (r.ok) d = await r.json();
+  } catch (e) {}
+  if (!d) {
+    how = 'on-device OCR';
+    $('readNote').textContent = 'Reading on this phone… (first time downloads the reader, ~10 s)';
+    try { d = await localRead(); } catch (e) { $('readNote').textContent = 'Couldn’t read the photos. Enter manually.'; return; }
+  }
+  const set = (id, v) => { if (v != null && v !== '') $(id).value = v; };
+  set('odo', d.odometer_miles); set('gal', d.gallons); set('ppg', d.price_per_gallon); set('total', d.total_cost); set('grade', d.fuel_grade);
+  if (d.brand && !$('station').value) $('station').value = d.brand;
+  const got = ['odometer_miles', 'gallons', 'price_per_gallon', 'total_cost'].filter(k => d[k] != null).length;
+  $('readNote').textContent = got ? `Read ${got} of 4 values (${how}). Check them, then fill in any blanks.` : 'Couldn’t find the numbers. Retake closer and straight-on, or type them in.';
+};
+
+// auto-fill the third value of gal / ppg / total
+['gal', 'ppg', 'total'].forEach(id => $(id).addEventListener('change', () => {
+  const g = +$('gal').value, p = +$('ppg').value, t = +$('total').value;
+  if (g && p && !t) $('total').value = (g * p).toFixed(2);
+  else if (g && t && !p) $('ppg').value = (t / g).toFixed(3);
+  else if (p && t && !g) $('gal').value = (t / p).toFixed(3);
+}));
+
+// ---------- location ----------
+function locate() {
+  if (!navigator.geolocation) return;
+  $('locNote').textContent = 'Finding location…';
+  navigator.geolocation.getCurrentPosition(async pos => {
+    draft.lat = +pos.coords.latitude.toFixed(5); draft.lon = +pos.coords.longitude.toFixed(5);
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=${draft.lat}&lon=${draft.lon}`);
+      const d = await r.json(), a = d.address || {};
+      const street = [a.house_number, a.road].filter(Boolean).join(' ');
+      if (!$('addr').value) $('addr').value = [street, a.city || a.town || a.village, a.state].filter(Boolean).join(', ');
+      if (!$('station').value && d.category === 'amenity' && d.name) $('station').value = d.name;
+      $('locNote').textContent = 'Location added.';
+    } catch { $('locNote').textContent = 'Coordinates saved.'; }
+  }, () => $('locNote').textContent = 'Location off. Type the station if you like.', {enableHighAccuracy: true, timeout: 8000});
+}
+
+// ---------- save / delete ----------
+$('save').onclick = () => {
+  const o = +$('odo').value, g = +$('gal').value;
+  if (!o || !g) { $('readNote').textContent = 'Odometer and gallons are required.'; return; }
+  const rec = {id: draft.id || uid(), odo: o, date: $('date').value, gal: g, ppg: +$('ppg').value || null,
+    total: +$('total').value || null, grade: $('grade').value, station: $('station').value.trim(), addr: $('addr').value.trim(),
+    full: $('full').checked, lat: draft.lat, lon: draft.lon, odoImg: draft.odoImg, pumpImg: draft.pumpImg};
+  if (!rec.ppg && rec.total) rec.ppg = rec.total / g;
+  if (!rec.total && rec.ppg) rec.total = +(rec.ppg * g).toFixed(2);
+  const i = fills.findIndex(f => f.id === rec.id);
+  i >= 0 ? fills[i] = rec : fills.push(rec);
+  save(); closeSheet(); render();
+};
+$('del').onclick = () => { if (confirm('Delete this fill-up?')) { fills = fills.filter(f => f.id !== draft.id); save(); closeSheet(); render(); } };
+$('add').onclick = () => openSheet();
+$('close').onclick = closeSheet;
+$('list').onclick = e => { const r = e.target.closest('.row'); if (r) openSheet(fills.find(f => f.id === r.dataset.id)); };
+
+// ---------- export ----------
+$('menuBtn').onclick = () => {
+  const s = compute();
+  const csv = ['date,odometer,gallons,price_per_gallon,total,mpg,station,address,lat,lon,full']
+    .concat(s.map(f => [f.date, f.odo, f.gal, f.ppg ?? '', f.total ?? '', f.mpg?.toFixed(2) ?? '', `"${f.station || ''}"`, `"${f.addr || ''}"`, f.lat ?? '', f.lon ?? '', f.full].join(','))).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'milepost.csv'; a.click();
+};
+
+document.querySelectorAll('.chart').forEach(c => io.observe(c));
+render();
+</script>
 </body>
 </html>
