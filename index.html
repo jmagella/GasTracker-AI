@@ -9,138 +9,190 @@
 <link rel="manifest" href="manifest.json">
 <title>Milepost</title>
 <style>
-  :root{--bg:#fafaf8;--ink:#111;--mute:#8a8a85;--line:#e4e4df;--acc:#ff5a1f;--card:#fff}
+  :root{--bg:#fafaf8;--ink:#111;--mute:#8a8a85;--line:#e4e4df;--acc:#ff5a1f;--card:#fff;--tab:64px}
   @media(prefers-color-scheme:dark){:root{--bg:#0e0e0d;--ink:#f2f2ee;--mute:#85857f;--line:#262624;--card:#161615}}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,system-ui,sans-serif;
-    padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom))}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
   main{max-width:560px;margin:0 auto;padding:0 20px}
-  header{display:flex;justify-content:space-between;align-items:baseline;padding:28px 0 8px}
-  h1{font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin:0;font-weight:600}
   .mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
-  .hero2{position:relative;margin:0 -20px 34px;padding:0 20px 24px;background:#0b0a09;color:#fff;border-radius:0 0 36px 36px;overflow:hidden}
-  .hero2 header{position:relative;z-index:2}
-  .hero2 h1{color:#fff}.hero2 .link{color:#9a968f}
-  .glow{position:absolute;left:50%;top:150px;width:440px;height:440px;margin-left:-220px;border-radius:50%;
+  .screen{display:none;min-height:100dvh;padding-bottom:calc(var(--tab) + 28px + env(safe-area-inset-bottom))}
+  .screen.on{display:block}
+  h1{font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin:0;font-weight:600}
+  h2{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.14em;font-weight:500;margin:0 0 6px}
+  header{display:flex;justify-content:space-between;align-items:baseline;padding:calc(18px + env(safe-area-inset-top)) 0 0}
+  .stitle{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;padding:calc(22px + env(safe-area-inset-top)) 0 14px}
+  .link{background:none;border:0;color:var(--mute);font:inherit;font-size:15px;min-height:48px;padding:0 8px}
+
+  .hero2{position:relative;margin:0 -20px;padding:0 20px 16px;background:#0b0a09;color:#fff;border-radius:0 0 30px 30px;overflow:hidden}
+  .hero2 header{position:relative;z-index:2;padding-bottom:0}.hero2 h1{color:#fff}
+  .glow{position:absolute;left:50%;top:60px;width:380px;height:380px;margin-left:-190px;border-radius:50%;
     background:radial-gradient(closest-side,rgba(255,90,31,.42),rgba(255,45,85,.12) 60%,transparent);filter:blur(10px);animation:breathe 5s ease-in-out infinite}
   @keyframes breathe{50%{transform:scale(1.15);opacity:.7}}
-  .gauge{position:relative;z-index:1;max-width:340px;margin:6px auto 0}
+  .gauge{position:relative;z-index:1;max-width:270px;margin:2px auto 0}
   .gnum{position:absolute;left:0;right:0;top:66%;transform:translateY(-50%);text-align:center}
-  .gnum b{display:block;font-size:80px;font-weight:200;letter-spacing:-.04em;line-height:.9}
+  .gnum b{display:block;font-size:58px;font-weight:200;letter-spacing:-.04em;line-height:.9}
   .gnum span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#a29d95}
-  .gnum em{display:block;font-style:normal;margin-top:6px;font-size:11px;letter-spacing:.08em;color:#8d8880}
+  .gnum em{display:block;font-style:normal;margin-top:4px;font-size:11px;letter-spacing:.06em;color:#8d8880}
   .gnum em u{text-decoration:none;color:#fff}
-  .odo-wrap{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
-  .odo-wrap .lab{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8d8880}
-  .odo{display:flex;gap:3px;align-items:center;font-size:26px;font-variant-numeric:tabular-nums}
-  .dg{display:block;width:.78em;height:1.25em;overflow:hidden;border-radius:6px;background:linear-gradient(#050505,#2a2723 50%,#050505);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .tiles{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+  .tile{background:rgba(255,255,255,.08);border-radius:14px;padding:11px 4px 9px;text-align:center;min-height:62px}
+  .tile b{display:block;font-size:20px;font-weight:300;letter-spacing:-.02em;line-height:1.2}
+  .tile>span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8d8880}
+  .odo{display:flex;gap:1px;align-items:center;justify-content:center;font-size:15px;height:1.25em;margin-bottom:2px;font-variant-numeric:tabular-nums}
+  .dg{display:block;width:.8em;height:1.25em;overflow:hidden;border-radius:4px;background:linear-gradient(#050505,#2a2723 50%,#050505)}
   .dg i{display:block;font-style:normal;line-height:1.25em;text-align:center;font-weight:300;transition:transform 2s cubic-bezier(.2,.8,.2,1)}
   .odo em{font-style:normal;color:#6c675f;width:.3em;text-align:center}
-  .hstats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}
-  .hstats div+div{padding-left:12px;border-left:1px solid rgba(255,255,255,.08)}
-  .hstats b{display:block;font-size:20px;font-weight:300;letter-spacing:-.02em}
-  .hstats span{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#8d8880}
-  h2{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.14em;font-weight:500;margin:0 0 6px}
-  .chart{margin-bottom:38px;opacity:0;transform:translateY(34px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+
+  .car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:18px -20px 0}
+  .car::-webkit-scrollbar{display:none}
+  .slide{flex:none;width:100%;scroll-snap-align:center;padding:0 20px}
+  .dots{display:flex;justify-content:center;gap:7px;margin-top:4px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .2s}
+  .dots i.on{background:var(--ink)}
+
+  .chart{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}
   .chart.in{opacity:1;transform:none}
   .chart:not(.in) .draw,.chart:not(.in) .grow{animation-play-state:paused}
   .rv{opacity:0;transform:translateX(-16px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1)}
   .rv.in{opacity:1;transform:none}
   .hot{filter:drop-shadow(0 4px 10px rgba(255,90,31,.5))}
-  .chart svg{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .chart svg{user-select:none;-webkit-user-select:none}
   .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dash 1.4s .2s cubic-bezier(.3,.6,.2,1) forwards}
   @keyframes dash{to{stroke-dashoffset:0}}
   .grow{transform-origin:bottom;transform-box:fill-box;animation:grow .8s cubic-bezier(.2,.7,.2,1) backwards}
   @keyframes grow{from{transform:scaleY(0)}}
   svg{width:100%;height:auto;display:block;overflow:visible}
-  .legend{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase;margin-top:6px}
+  .legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase;margin-top:6px}
   .legend i{flex:1;height:3px;border-radius:2px;background:linear-gradient(90deg,#2bb673,#ff5a1f)}
-  .row{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
-  .row .m{flex:1;min-width:0}
-  .row small{color:var(--mute);display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .row .r{text-align:right}
-  .tank{width:8px;height:40px;border-radius:4px;background:var(--line);position:relative;flex:none;overflow:hidden}
-  .tank i{position:absolute;left:0;right:0;bottom:0;border-radius:4px}
-  .bar{height:3px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
-  .bar i{display:block;height:100%}
   .empty{color:var(--mute);padding:40px 0;text-align:center}
-  .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));
-    background:linear-gradient(135deg,#ff8a1f,#ff2d55);color:#fff;border:0;border-radius:999px;padding:16px 30px;font-size:15px;font-weight:600;letter-spacing:.02em;box-shadow:0 10px 34px rgba(255,70,40,.55);transition:transform .15s}
-  .fab:active{transform:translateX(-50%) scale(.94)}
-  .sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top) 0 40px;display:none;z-index:5}
+
+  .row{display:flex;align-items:center;gap:14px;padding:14px 0;min-height:68px;border-top:1px solid var(--line);cursor:pointer}
+  .row .m{flex:1;min-width:0;font-size:17px}
+  .row small{color:var(--mute);display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .r{text-align:right;font-size:17px}
+  .tank{width:9px;height:44px;border-radius:5px;background:var(--line);position:relative;flex:none;overflow:hidden}
+  .tank i{position:absolute;left:0;right:0;bottom:0;border-radius:5px}
+  .bar{height:4px;border-radius:2px;background:var(--line);margin-top:7px;overflow:hidden}
+  .bar i{display:block;height:100%}
+
+  .tabs{position:fixed;left:0;right:0;bottom:0;height:calc(var(--tab) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+    display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);z-index:4}
+  .tab{border:0;background:none;color:var(--mute);font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px}
+  .tab.on{color:var(--ink)}
+  .tabs svg,.sb svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tab svg{width:25px;height:25px}
+  .plus{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#ff8a1f,#ff2d55);border:0;margin:-24px auto 0;
+    box-shadow:0 8px 26px rgba(255,70,40,.5);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+  .plus:active{transform:scale(.9)}
+  .plus svg{width:28px;height:28px;stroke:#fff;stroke-width:2.2}
+
+  .sheet{position:fixed;inset:0;z-index:10;display:none}
   .sheet.open{display:block}
-  .photos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 8px}
-  .ph{aspect-ratio:1;border:1px dashed var(--mute);border-radius:12px;display:flex;align-items:center;justify-content:center;
-    color:var(--mute);font-size:13px;text-align:center;background-size:cover;background-position:center;cursor:pointer;position:relative}
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);animation:fade .25s}
+  .panel{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:94dvh;background:var(--bg);border-radius:26px 26px 0 0;
+    display:flex;flex-direction:column;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rise{from{transform:translateY(100%)}}
+  @keyframes fade{from{opacity:0}}
+  .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 0}
+  .ptop{display:flex;justify-content:space-between;align-items:center;padding:2px 12px 0 12px}
+  .ptop .link{min-width:72px}
+  .pbody{overflow-y:auto;padding:0 20px 14px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .pfoot{padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+  .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0}
+  .ph{display:flex;height:112px;border:1px dashed var(--mute);border-radius:14px;align-items:center;justify-content:center;color:var(--mute);font-size:14px;
+    background-size:cover;background-position:center;cursor:pointer}
   .ph.has{border-style:solid;border-color:var(--line);color:transparent}
-  .ph input{display:none}
-  label{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.1em;margin:18px 0 4px}
-  input[type=number],input[type=text],input[type=date]{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);
-    color:var(--ink);font-size:20px;padding:6px 0;border-radius:0;outline:none;font-weight:300}
+  .src{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .sb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border:1px solid var(--line);border-radius:14px;font-size:14px;background:var(--card);cursor:pointer}
+  .sb svg{width:19px;height:19px}.sb input{display:none}
+  label.f{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.1em;margin:16px 0 4px}
+  input[type=number],input[type=text],input[type=date]{width:100%;min-height:48px;background:transparent;border:0;border-bottom:1px solid var(--line);
+    color:var(--ink);font:inherit;font-size:22px;padding:6px 0;border-radius:0;outline:none;font-weight:300;-webkit-appearance:none;appearance:none}
   input:focus{border-color:var(--ink)}
   .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-  input[type=date]{font-family:inherit;min-height:38px;-webkit-appearance:none;appearance:none}
-  .btn{width:100%;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:14px;font-size:15px;margin-top:14px}
-  .btn.pri{background:var(--ink);color:var(--bg)}
+  .btn{width:100%;min-height:52px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;font:inherit;font-size:16px;margin-top:12px}
+  .btn.pri{background:var(--ink);color:var(--bg);min-height:56px;font-size:17px;font-weight:600;margin-top:0}
   .btn.del{border-color:transparent;color:#c0392b}
-  .note{font-size:13px;color:var(--mute);min-height:20px;margin-top:8px}
-  .chk{text-transform:none;letter-spacing:0;color:var(--ink);display:flex;align-items:center;gap:10px;margin-top:20px;font-size:14px}
-  .top{display:flex;justify-content:space-between;align-items:center;padding:24px 0 4px}
-  .link{background:none;border:0;color:var(--mute);font-size:13px;padding:6px 0}
+  .note{font-size:14px;color:var(--mute);min-height:20px;margin-top:8px}
+  .more{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:56px;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font:inherit;font-size:16px;margin-top:16px;text-align:left;padding:0}
+  .more span{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%;text-align:right}
+  .more::after{content:'';flex:none;width:9px;height:9px;margin-left:12px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px)}
+  .more.open::after{transform:rotate(225deg)}
+  .chk{display:flex;align-items:center;gap:12px;margin-top:20px;font-size:16px;min-height:48px}
+  .chk input{width:26px;height:26px}
 </style>
 </head>
 <body>
-<main>
+<div class="screen on" id="s-home"><main>
   <section class="hero2">
     <div class="glow"></div>
-    <header><h1>Milepost</h1><button class="link" id="menuBtn">Export CSV</button></header>
+    <header><h1>Milepost</h1></header>
     <div class="gauge" id="gauge"></div>
-    <div class="odo-wrap"><span class="lab">Odometer</span><div class="odo" id="odo6"></div><span class="lab">mi</span></div>
-    <div class="hstats mono">
-      <div><b id="sPrice">–</b><span>$ / gal</span></div>
-      <div><b id="sCpm">–</b><span>$ / mile</span></div>
-      <div><b id="sMiles">–</b><span>Miles</span></div>
-      <div><b id="sSpent">–</b><span>Spent</span></div>
+    <div class="tiles mono">
+      <div class="tile"><b id="sPrice">–</b><span>$ / gal</span></div>
+      <div class="tile"><b id="sCpm">–</b><span>$ / mile</span></div>
+      <div class="tile"><div class="odo" id="odo6"></div><span>Odometer</span></div>
     </div>
   </section>
-  <div class="chart"><h2>Mileage · MPG</h2><div id="cMpg"></div></div>
-  <div class="chart"><h2>Gas price · $/gal</h2><div id="cPrice"></div></div>
-  <div class="chart"><h2>Where you fill up</h2><div id="cMap"></div></div>
-  <div id="stations"></div>
-  <h2 style="margin-top:36px">Fill-ups</h2>
-  <div id="list"></div>
-</main>
-<button class="fab" id="add">+ Fill-up</button>
-
-<div class="sheet" id="sheet"><main>
-  <div class="top"><button class="link" id="close">Cancel</button><h1 id="sheetTitle">New fill-up</h1><span style="width:48px"></span></div>
-  <div class="photos">
-    <label class="ph" id="phOdo">Odometer<input type="file" accept="image/*" capture="environment" id="fOdo"></label>
-    <label class="ph" id="phPump">Pump<input type="file" accept="image/*" capture="environment" id="fPump"></label>
+  <div class="car" id="car">
+    <div class="slide"><div class="chart"><h2>Mileage · MPG</h2><div id="cMpg"></div></div></div>
+    <div class="slide"><div class="chart"><h2>Gas price · $/gal</h2><div id="cPrice"></div></div></div>
   </div>
-  <button class="btn" id="read">Read photos</button>
-  <div class="note" id="readNote"></div>
-
-  <div class="two">
-    <div><label>Odometer (mi)</label><input type="number" inputmode="numeric" id="odo"></div>
-    <div><label>Date</label><input type="date" id="date"></div>
-  </div>
-  <div class="two">
-    <div><label>Gallons</label><input type="number" inputmode="decimal" step="0.001" id="gal"></div>
-    <div><label>$ / gallon</label><input type="number" inputmode="decimal" step="0.001" id="ppg"></div>
-  </div>
-  <div class="two">
-    <div><label>Total ($)</label><input type="number" inputmode="decimal" step="0.01" id="total"></div>
-    <div><label>Grade</label><input type="text" id="grade" placeholder="Regular 87"></div>
-  </div>
-  <label>Station</label><input type="text" id="station" placeholder="Brand / name">
-  <label>Address</label><input type="text" id="addr">
-  <div class="note" id="locNote"></div>
-  <label class="chk"><input type="checkbox" id="full" checked> Filled to full</label>
-  <button class="btn pri" id="save">Save</button>
-  <button class="btn del" id="del" style="display:none">Delete</button>
+  <div class="dots" id="dots"><i class="on"></i><i></i></div>
 </main></div>
 
+<div class="screen" id="s-hist"><main>
+  <div class="stitle">Fill-ups</div>
+  <div id="list"></div>
+  <div style="text-align:center;padding:24px 0 0"><button class="link" id="menuBtn">Export CSV</button></div>
+</main></div>
+
+<div class="screen" id="s-map"><main>
+  <div class="stitle">Where you fill up</div>
+  <div class="chart"><div id="cMap"></div></div>
+  <div id="stations" style="margin-top:28px"></div>
+</main></div>
+
+<nav class="tabs">
+  <button class="tab on" data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button class="tab" data-t="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>History</button>
+  <div style="display:flex;align-items:flex-start;justify-content:center"><button class="plus" id="add" aria-label="Add fill-up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <button class="tab" data-t="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.4-6-10a6 6 0 0 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>Map</button>
+</nav>
+
+<div class="sheet" id="sheet">
+  <div class="scrim" id="scrim"></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="ptop"><button class="link" id="close">Cancel</button><h1 id="sheetTitle">New fill-up</h1><span style="min-width:72px"></span></div>
+    <div class="pbody">
+      <div class="photos"><div><label class="ph" id="phOdo" for="fOdoCam">Odometer</label>
+      <div class="src"><label class="sb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera<input type="file" accept="image/*" capture="environment" id="fOdoCam"></label>
+      <label class="sb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>Library<input type="file" accept="image/*" id="fOdoLib"></label></div></div><div><label class="ph" id="phPump" for="fPumpCam">Pump</label>
+      <div class="src"><label class="sb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera<input type="file" accept="image/*" capture="environment" id="fPumpCam"></label>
+      <label class="sb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>Library<input type="file" accept="image/*" id="fPumpLib"></label></div></div></div>
+      <button class="btn" id="read">Read photos</button>
+      <div class="note" id="readNote"></div>
+      <div class="two"><div><label class="f">Odometer (mi)</label><input type="number" inputmode="numeric" id="odo"></div>
+        <div><label class="f">Gallons</label><input type="number" inputmode="decimal" step="0.001" id="gal"></div></div>
+      <div class="two"><div><label class="f">$ / gallon</label><input type="number" inputmode="decimal" step="0.001" id="ppg"></div>
+        <div><label class="f">Total ($)</label><input type="number" inputmode="decimal" step="0.01" id="total"></div></div>
+      <button class="more" id="moreBtn">More<span id="moreSum"></span></button>
+      <div id="moreBox" hidden>
+        <div class="two"><div><label class="f">Date</label><input type="date" id="date"></div>
+          <div><label class="f">Grade</label><input type="text" id="grade" placeholder="Regular 87"></div></div>
+        <label class="f">Station</label><input type="text" id="station" placeholder="Brand / name">
+        <label class="f">Address</label><input type="text" id="addr">
+        <div class="note" id="locNote"></div>
+        <label class="chk"><input type="checkbox" id="full" checked> Filled to full</label>
+        <button class="btn del" id="del" style="display:none">Delete fill-up</button>
+      </div>
+    </div>
+    <div class="pfoot"><button class="btn pri" id="save">Save fill-up</button></div>
+  </div>
+</div>
 <script>
 const $ = id => document.getElementById(id);
 const KEY = 'milepost.v1', CODE_KEY = 'milepost.code';
@@ -180,7 +232,7 @@ function smooth(p) {
 }
 function chart(el, pts, o) {
   if (pts.length < 2) { el.innerHTML = '<div class="empty" style="padding:24px 0">Needs two entries</div>'; return; }
-  const W = 520, H = 190, T = 34, B = 20, id = 'g' + (++gid);
+  const W = 520, H = o.H || 190, T = 34, B = 20, id = 'g' + (++gid);
   const ys = pts.map(p => p.y), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo || 1) * .25;
   const y0 = o.bars ? 0 : lo - pad, y1 = hi + pad * (o.bars ? .6 : 1);
   const X = i => 6 + i * (W - 12) / (pts.length - 1);
@@ -216,7 +268,7 @@ function chart(el, pts, o) {
   const move = e => { const r = svg.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * W;
     show(Math.max(0, Math.min(pts.length - 1, Math.round((x - 6) / (W - 12) * (pts.length - 1)))), true); };
   svg.addEventListener('pointerdown', move); svg.addEventListener('pointermove', move);
-  svg.addEventListener('pointerleave', () => show(pts.length - 1, false)); svg.addEventListener('pointerup', () => show(pts.length - 1, false));
+  const rs = e => { if (e.pointerType === 'mouse') show(pts.length - 1, false); }; svg.addEventListener('pointerleave', rs); svg.addEventListener('pointerup', rs);
 }
 
 function mapChart(el, s) {
@@ -246,7 +298,7 @@ function mapChart(el, s) {
   clear();
   const move = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     let b = 0, bd = 1e9; pos.forEach((q, i) => { const d = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (d < bd) { bd = d; b = i; } }); label(b); };
-  svg.addEventListener('pointerdown', move); svg.addEventListener('pointermove', move); svg.addEventListener('pointerleave', clear); svg.addEventListener('pointerup', clear);
+  svg.addEventListener('pointerdown', move); svg.addEventListener('pointermove', move); const rs = e => { if (e.pointerType === 'mouse') clear(); }; svg.addEventListener('pointerleave', rs); svg.addEventListener('pointerup', rs);
 }
 
 // ---------- render ----------
@@ -268,10 +320,9 @@ function render() {
   countUp($('sMpg'), aMpg, 1);
   countUp($('sPrice'), avg(s.map(f => f.ppg).filter(Boolean)), 2, '$');
   countUp($('sCpm'), miles > 0 ? cost / miles : null, 2, '$');
-  $('sMiles').textContent = miles.toLocaleString(); $('sSpent').textContent = '$' + Math.round(s.reduce((t, f) => t + (f.total || 0), 0)).toLocaleString();
   rollOdo(s.length ? s[s.length - 1].odo : 0);
-  chart($('cMpg'), mp.map(f => ({d: f.date, y: f.mpg})), {bars: true, fmt: (v, d = 0) => v.toFixed(d) + (d ? ' mpg' : '')});
-  chart($('cPrice'), s.filter(f => f.ppg).map(f => ({d: f.date, y: f.ppg})), {fmt: v => '$' + v.toFixed(2)});
+  chart($('cMpg'), mp.map(f => ({d: f.date, y: f.mpg})), {H: 310, bars: true, fmt: (v, d = 0) => v.toFixed(d) + (d ? ' mpg' : '')});
+  chart($('cPrice'), s.filter(f => f.ppg).map(f => ({d: f.date, y: f.ppg})), {H: 310, fmt: v => '$' + v.toFixed(2)});
   mapChart($('cMap'), s);
 
   // stations
@@ -339,17 +390,22 @@ function openSheet(f) {
   $('sheetTitle').textContent = f ? 'Edit fill-up' : 'New fill-up';
   $('del').style.display = f ? 'block' : 'none';
   $('readNote').textContent = ''; $('locNote').textContent = '';
+  $('moreBox').hidden = true; $('moreBtn').classList.remove('open'); moreSum();
   setPh('phOdo', draft.odoImg, 'Odometer'); setPh('phPump', draft.pumpImg, 'Pump');
-  $('sheet').classList.add('open');
+  $('sheet').classList.add('open'); document.body.style.overflow = 'hidden';
+  $('sheet').querySelector('.pbody').scrollTop = 0;
   if (!f) locate();
 }
+function moreSum() { const v = $('station').value.trim(); $('moreSum').textContent = $('moreBox').hidden ? (v || '') : ''; }
+$('moreBtn').onclick = () => { $('moreBox').hidden = !$('moreBox').hidden; $('moreBtn').classList.toggle('open', !$('moreBox').hidden); moreSum(); if (!$('moreBox').hidden) $('moreBox').scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
+$('station').addEventListener('input', moreSum);
 function setPh(id, img, label) {
   const el = $(id);
   el.style.backgroundImage = img ? `url(${img})` : '';
   el.classList.toggle('has', !!img);
   el.firstChild.textContent = img ? '' : label;
 }
-const closeSheet = () => $('sheet').classList.remove('open');
+const closeSheet = () => { $('sheet').classList.remove('open'); document.body.style.overflow = ''; };
 
 // downscale photos so uploads stay small
 function shrink(file, max) {
@@ -373,8 +429,8 @@ async function pick(inputId, key, phId, label) {
   draft[key + 'Img'] = await shrink(file, 240); // small thumb for storage
   setPh(phId, draft[key + 'Img'], label);
 }
-$('fOdo').onchange = () => pick('fOdo', 'odo', 'phOdo', 'Odometer');
-$('fPump').onchange = () => pick('fPump', 'pump', 'phPump', 'Pump');
+['fOdoCam', 'fOdoLib'].forEach(i => $(i).onchange = () => pick(i, 'odo', 'phOdo', 'Odometer'));
+['fPumpCam', 'fPumpLib'].forEach(i => $(i).onchange = () => pick(i, 'pump', 'phPump', 'Pump'));
 
 // ---------- photo reading ----------
 // 1) AI via /api/read if available  2) otherwise free on-device OCR (Tesseract.js)
@@ -481,7 +537,7 @@ function locate() {
 // ---------- save / delete ----------
 $('save').onclick = () => {
   const o = +$('odo').value, g = +$('gal').value;
-  if (!o || !g) { $('readNote').textContent = 'Odometer and gallons are required.'; return; }
+  if (!o || !g) { $('readNote').textContent = 'Odometer and gallons are required.'; $('readNote').scrollIntoView({block: 'center'}); return; }
   const rec = {id: draft.id || uid(), odo: o, date: $('date').value, gal: g, ppg: +$('ppg').value || null,
     total: +$('total').value || null, grade: $('grade').value, station: $('station').value.trim(), addr: $('addr').value.trim(),
     full: $('full').checked, lat: draft.lat, lon: draft.lon, odoImg: draft.odoImg, pumpImg: draft.pumpImg};
@@ -493,7 +549,7 @@ $('save').onclick = () => {
 };
 $('del').onclick = () => { if (confirm('Delete this fill-up?')) { fills = fills.filter(f => f.id !== draft.id); save(); closeSheet(); render(); } };
 $('add').onclick = () => openSheet();
-$('close').onclick = closeSheet;
+$('close').onclick = closeSheet; $('scrim').onclick = closeSheet;
 $('list').onclick = e => { const r = e.target.closest('.row'); if (r) openSheet(fills.find(f => f.id === r.dataset.id)); };
 
 // ---------- export ----------
@@ -505,6 +561,14 @@ $('menuBtn').onclick = () => {
   a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'milepost.csv'; a.click();
 };
 
+const screens = {home: 's-home', hist: 's-hist', map: 's-map'};
+function showTab(n) {
+  Object.entries(screens).forEach(([k, id]) => $(id).classList.toggle('on', k === n));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === n));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => showTab(t.dataset.t));
+$('car').addEventListener('scroll', () => { const i = Math.round($('car').scrollLeft / $('car').clientWidth); [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === i)); }, {passive: true});
 document.querySelectorAll('.chart').forEach(c => io.observe(c));
 render();
 </script>
